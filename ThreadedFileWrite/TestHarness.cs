@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Win32.SafeHandles;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -17,7 +18,6 @@ namespace ThreadedFileWrite
     /*TO DO LIST
     
     - determine required classe/structure
-    - accept arguments
     - main loop
         - random data generator
         - IDEA: get when the file is close to size (margin of 36 chars * num of writing threads) slow down or close certain threads to get accurate measurements
@@ -35,13 +35,118 @@ namespace ThreadedFileWrite
 
 
 
-    internal class TestHarness
+    public class TestHarness
     {
-        public void StartTest()
+        ////create a lock object
+        //private readonly object lockObject = new object();
+        
+        public void StartTest(string[] args)
         {
-            UserInterface.Display_message("\nTest successful");
+            const int CHUNKSIZE = 36;
+            const string dataPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890~@#$%^&*()_+{}[]\\|/\";:<>,.?'-=`";
+
+            //capture the validated command line arguments
+            string filePath = @args[0];
+            //  we can skip the try parse since it was already validated
+            int targetSize = int.Parse(args[1]);
+            int numberOfWriterThreads = int.Parse(args[2]);
+
+            int actualSize = 0;
+
+            UserInterface.Display_message($"\nBeginning test\nTest parameters:" +
+                $"\nFile Size Requested:\t{targetSize}" +
+                $"\nFile location:\t\t{filePath}" +
+                $"\nNumber of threads:\t{numberOfWriterThreads}"
+                );
+
+            //create an instance of Random class whose reference will be shared by the threads
+            Random dataSeeder = new Random();
+
+            //instantiate the data monitor thread
+
+            ////create a list of writer threads
+            //Thread[] writerThreads = new Thread[numberOfWriterThreads];
+
+            ////assign names to each thread in case they need to be managed
+            //for(int i = 0; i < numberOfWriterThreads; i++)
+            //{
+            //    //need to have a separate int to assign to the names without issue
+            //    int threadIndex = i;
+            //    writerThreads[i].Name = $"WorkerThread{threadIndex}";
+            //}
+
+            //_______MAIN THREAD VERSION STRT_________
+
+            StreamWriter sw = null;
+            sw = new StreamWriter(filePath, true);
+            char[] data = new char[CHUNKSIZE];
+            while(actualSize < targetSize)
+            {
+                //generate 36 chars
+                for(int i = 0; i < CHUNKSIZE; i++)
+                {
+                    data[i] = dataPool[dataSeeder.Next(dataPool.Length)];
+                }
+
+                //write them to the file
+                try
+                {
+                    sw.Write(data);
+                }
+                catch (Exception ex)
+                {
+                    UserInterface.Display_message($"Error writing to the file: {ex.Message}");
+                }
+                finally
+                {
+
+                }
+                //theroetical size, needs to be here to progress the loop
+                actualSize += CHUNKSIZE;
+
+            }
+            if (sw != null)
+            {
+                sw.Close();
+            }
+            //_______MAIN THREAD VERSION ENDS_________
+
+
+
+
+            ////make sure all the threads are joined before main moves on from here
+            //foreach (Thread writer in writerThreads)
+            //{
+            //    writer.Join();
+            //}
+
+            //display test results
+            if (File.Exists(filePath))
+            {
+                long fileSizeBytes = new FileInfo(filePath).Length;
+
+                UserInterface.Display_message($"\nTest successful\nFile Size requested:\t{targetSize}\nActual Final Size:\t{fileSizeBytes}");
+            }
+
+            
+            //join the monitor thread
+            
             return;
         }
+
+
+        //private void LaunchWriters()
+        //{
+        //    ParameterizedThreadStart launchWriter = new ParameterizedThreadStart(Inscribe);
+        //}
+
+
+        //private void Inscribe(object dataSeeder)
+        //{
+
+        //}
+
+        
 
     }
 }

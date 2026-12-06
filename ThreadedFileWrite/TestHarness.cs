@@ -40,18 +40,26 @@ namespace ThreadedFileWrite
         //create a lock object
         static readonly object lockObject = new object();
 
+        // Delegate needed for callback in code for dispatcher
+        delegate void MyCallback(Object obj);
+        const int CHUNKSIZE = 36;
+        const string dataPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890~@#$%^&*()_+{}[]\\|/\";:<>,.?'-=`";
+
+        string filePath;
+        int targetSize;
+        int numberOfWriterThreads;
+        int actualSize;
+
         public void StartTest(string[] args)
         {
-            const int CHUNKSIZE = 36;
-            const string dataPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890~@#$%^&*()_+{}[]\\|/\";:<>,.?'-=`";
 
             //capture the validated command line arguments
-            string filePath = @args[0];
+            filePath = @args[0];
             //  we can skip the try parse since it was already validated
-            int targetSize = int.Parse(args[1]);
-            int numberOfWriterThreads = int.Parse(args[2]);
+            targetSize = int.Parse(args[1]);
+            numberOfWriterThreads = int.Parse(args[2]);
 
-            int actualSize = 0;
+            actualSize = 0;
 
             UserInterface.Display_message($"\nBeginning test\nTest parameters:" +
                 $"\nFile Size Requested:\t{targetSize}" +
@@ -75,40 +83,49 @@ namespace ThreadedFileWrite
             //    writerThreads[i].Name = $"WorkerThread{threadIndex}";
             //}
 
+            //______SINGLE THREAD VERSION_____________
+
+            Thread t1;
+
+            ParameterizedThreadStart launchWriter = new ParameterizedThreadStart(Inscribe);
+
+            t1 = new Thread(launchWriter);
+            t1.Start(dataSeeder);
+
             //_______MAIN THREAD VERSION STRT_________
 
-            StreamWriter sw = null;
-            char[] data = new char[CHUNKSIZE];
-            sw = new StreamWriter(filePath, true);
-            while(actualSize < targetSize)
-            {
-                //generate 36 chars
-                for(int i = 0; i < CHUNKSIZE; i++)
-                {
-                    data[i] = dataPool[dataSeeder.Next(dataPool.Length)];
-                }
+            //StreamWriter sw = null;
+            //char[] data = new char[CHUNKSIZE];
+            //sw = new StreamWriter(filePath, true);
+            //while(actualSize < targetSize)
+            //{
+            //    //generate 36 chars
+            //    for(int i = 0; i < CHUNKSIZE; i++)
+            //    {
+            //        data[i] = dataPool[dataSeeder.Next(dataPool.Length)];
+            //    }
 
-                //write them to the file
-                lock(lockObject)
-                {
-                    try
-                    {
-                        sw.Write(data);
-                    }
-                    catch (Exception ex)
-                    {
-                        UserInterface.Display_message($"Error writing to the file: {ex.Message}");
-                    }
+            //    //write them to the file
+            //    lock(lockObject)
+            //    {
+            //        try
+            //        {
+            //            sw.Write(data);
+            //        }
+            //        catch (Exception ex)
+            //        {
+            //            UserInterface.Display_message($"Error writing to the file: {ex.Message}");
+            //        }
 
-                }
+            //    }
 
-                //theroetical size, needs to be here to progress the loop regardless of success
-                actualSize += CHUNKSIZE;
-            }
-            if (sw != null)
-            {
-                sw.Close();
-            }
+            //    //theroetical size, needs to be here to progress the loop regardless of success
+            //    actualSize += CHUNKSIZE;
+            //}
+            //if (sw != null)
+            //{
+            //    sw.Close();
+            //}
             //_______MAIN THREAD VERSION ENDS_________
 
 
@@ -119,6 +136,8 @@ namespace ThreadedFileWrite
             //{
             //    writer.Join();
             //}
+
+            t1.Join();
 
             //display test results
             if (File.Exists(filePath))
@@ -141,12 +160,46 @@ namespace ThreadedFileWrite
         //}
 
 
-        //private void Inscribe(object dataSeeder)
-        //{
+        private void Inscribe(object dataSeeder)
+        {
+            //convert object to random class
+            Random referenceToSeeder = (Random)dataSeeder;
 
-        //}
+            StreamWriter sw = null;
+            char[] data = new char[CHUNKSIZE];
+            sw = new StreamWriter(filePath, true);
+            while (actualSize < targetSize)
+            {
+                //generate 36 chars
+                for (int i = 0; i < CHUNKSIZE; i++)
+                {
+                    data[i] = dataPool[referenceToSeeder.Next(dataPool.Length)];
+                }
 
-        
+                //write them to the file
+                lock (lockObject)
+                {
+                    try
+                    {
+                        sw.Write(data);
+                    }
+                    catch (Exception ex)
+                    {
+                        UserInterface.Display_message($"Error writing to the file: {ex.Message}");
+                    }
+
+                }
+
+                //theroetical size, needs to be here to progress the loop regardless of success
+                actualSize += CHUNKSIZE;
+            }
+            if (sw != null)
+            {
+                sw.Close();
+            }
+        }
+
+
 
     }
 }

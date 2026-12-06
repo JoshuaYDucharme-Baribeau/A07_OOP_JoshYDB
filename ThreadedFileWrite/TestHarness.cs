@@ -37,9 +37,9 @@ namespace ThreadedFileWrite
 
     public class TestHarness
     {
-        ////create a lock object
-        //private readonly object lockObject = new object();
-        
+        //create a lock object
+        static readonly object lockObject = new object();
+
         public void StartTest(string[] args)
         {
             const int CHUNKSIZE = 36;
@@ -78,8 +78,8 @@ namespace ThreadedFileWrite
             //_______MAIN THREAD VERSION STRT_________
 
             StreamWriter sw = null;
-            sw = new StreamWriter(filePath, true);
             char[] data = new char[CHUNKSIZE];
+            sw = new StreamWriter(filePath, true);
             while(actualSize < targetSize)
             {
                 //generate 36 chars
@@ -89,21 +89,21 @@ namespace ThreadedFileWrite
                 }
 
                 //write them to the file
-                try
+                lock(lockObject)
                 {
-                    sw.Write(data);
-                }
-                catch (Exception ex)
-                {
-                    UserInterface.Display_message($"Error writing to the file: {ex.Message}");
-                }
-                finally
-                {
+                    try
+                    {
+                        sw.Write(data);
+                    }
+                    catch (Exception ex)
+                    {
+                        UserInterface.Display_message($"Error writing to the file: {ex.Message}");
+                    }
 
                 }
-                //theroetical size, needs to be here to progress the loop
+
+                //theroetical size, needs to be here to progress the loop regardless of success
                 actualSize += CHUNKSIZE;
-
             }
             if (sw != null)
             {

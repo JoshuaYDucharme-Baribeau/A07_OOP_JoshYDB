@@ -2,8 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-
-
+using System.Diagnostics;
+using System.IO;
 
 
 
@@ -41,9 +41,10 @@ namespace ThreadedFileWrite
         static readonly object lockObject = new object();
 
         // Delegate needed for callback in code for dispatcher
-        delegate void MyCallback(Object obj);
         const int CHUNKSIZE = 36;
         const string dataPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890~@#$%^&*()_+{}[]\\|/\";:<>,.?'-=`";
+
+        //TimeSpan monitorInterval = TimeSpan.FromMilliseconds(100);
 
         string filePath;
         int targetSize;
@@ -69,6 +70,7 @@ namespace ThreadedFileWrite
 
             //create an instance of Random class whose reference will be shared by the threads
             Random dataSeeder = new Random();
+            Stopwatch bigBen = new Stopwatch();
 
             //instantiate the data monitor thread
 
@@ -83,14 +85,20 @@ namespace ThreadedFileWrite
             //    writerThreads[i].Name = $"WorkerThread{threadIndex}";
             //}
 
-            //______SINGLE THREAD VERSION_____________
+            //______SINGLE THREAD VERSION PLUS MONITOR_____________
 
             Thread t1;
+            Thread monitorThread;
 
             ParameterizedThreadStart launchWriter = new ParameterizedThreadStart(Inscribe);
+            ParameterizedThreadStart launchMonitor = new ParameterizedThreadStart(MonitorFileSize);
 
             t1 = new Thread(launchWriter);
             t1.Start(dataSeeder);
+
+            monitorThread = new Thread(launchMonitor);
+            monitorThread.Start(bigBen);
+
 
             //_______MAIN THREAD VERSION STRT_________
 
@@ -138,6 +146,8 @@ namespace ThreadedFileWrite
             //}
 
             t1.Join();
+            monitorThread.Join();
+
 
             //display test results
             if (File.Exists(filePath))
@@ -199,7 +209,42 @@ namespace ThreadedFileWrite
             }
         }
 
+        private void MonitorFileSize(object bigBen)
+        {
+            //convert object to stopwatch class
+            Stopwatch referenceToBigBen = (Stopwatch)bigBen;
+            long fileSizeBytes = new FileInfo(filePath).Length;
 
+            //start the stopwatch
+            //TimeSpan elapsedFromLastInterval;
+            referenceToBigBen.Start();
 
+            FileStream fs = null;
+
+            //monitor has readonly rights to the file but still allows the writer threads to write to the file
+            fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+            while (actualSize < targetSize)
+            {
+                if(referenceToBigBen.ElapsedMilliseconds >= 100)
+                {
+                    fileSizeBytes = new FileInfo(filePath).Length;
+                    referenceToBigBen.Restart();
+                    UserInterface.Display_message($"File Size: {fileSizeBytes}");
+                }
+                else
+                {
+                    Thread.Sleep(1);
+                }
+
+            }
+            if(fs != null)
+            {
+                fs.Close();
+            }
+            //close the other threads here
+
+            referenceToBigBen.Stop();
+        }
     }
 }

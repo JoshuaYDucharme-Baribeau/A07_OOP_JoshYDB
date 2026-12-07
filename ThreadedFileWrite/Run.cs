@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace ThreadedFileWrite
 {
     //run validates/handles inline arguments class and calls the test harness
@@ -111,7 +108,7 @@ namespace ThreadedFileWrite
 
                     if (!validArguments)
                     {
-                        UserInterface.Display_message("\nError(s): " + specifiedInvalidMsg + HelpMsg);
+                        UserInterface.Display_message("\nError(s):\n" + specifiedInvalidMsg + HelpMsg);
                     }
                 }
             }

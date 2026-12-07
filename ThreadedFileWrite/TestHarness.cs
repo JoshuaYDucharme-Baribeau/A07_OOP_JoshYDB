@@ -1,5 +1,4 @@
-﻿
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 namespace ThreadedFileWrite
 {
@@ -7,11 +6,10 @@ namespace ThreadedFileWrite
     /*TO DO LIST
     
     - [DONE] Clean up defunct comments
-    - fragment and distribute duties to classes (writing utilities class)
-    - touch up the print statement
-    - test when running from actual cmd prompt
+    - [DONE] fragment and distribute duties to classes (writing utilities class)
+    - [DONE] touch up the print statements
+    - [DONE] test when running from actual cmd prompt
     - SET standard comments
-
     */
 
     public class TestHarness

@@ -1,7 +1,23 @@
-﻿using System.Diagnostics;
+﻿/*
+ * FILE             : WriteUtilities.cs
+ * PROJECT          : Assignment 7
+ * PROGRAMMER       : Joshua Ducharme-Baribeau
+ * FIRST VERSION    : December 4 2026
+ * DESCRIPTION      : C# Source file for "WriteUtilities.cs".
+ * 
+ *
+ *                    
+ */
+using System.Diagnostics;
 
 namespace ThreadedFileWrite
 {
+    /*
+     * CLASS        : WriteUtilities
+     * 
+     * DESCRIPTION  : Contains the writing test and writing utilities for threading
+     * 
+     */
     internal class WriteUtilities
     {
         //create a lock object
@@ -23,6 +39,15 @@ namespace ThreadedFileWrite
         int numberOfWriterThreads;
         long actualSize;
 
+        /*
+         * METHOD       : StartTest
+         * 
+         * DESCRIPTION  : a method that creates threads in order to begin the main test and joins them
+         * 
+         * PARAMETERS   : string[] args: commandline arguments.
+         * 
+         * RETURNS      : NOTHING
+         */
         public void StartTest(string[] args)
         {
 
@@ -93,7 +118,15 @@ namespace ThreadedFileWrite
             return;
         }
 
-
+        /*
+         * METHOD       : Inscribe
+         * 
+         * DESCRIPTION  : a method that acts as a paramaterized start's method for writer threads
+         * 
+         * PARAMETERS   : object dataSeeder: a Random Class.
+         * 
+         * RETURNS      : NOTHING
+         */
         private void Inscribe(object dataSeeder)
         {
             //convert object to random class
@@ -125,6 +158,15 @@ namespace ThreadedFileWrite
             }
         }
 
+        /*
+         * METHOD       : MonitorFileSize
+         * 
+         * DESCRIPTION  : a method that acts as a paramaterized start's method for the monitor thread
+         * 
+         * PARAMETERS   : object bigBen: a Stopwatch Class object.
+         * 
+         * RETURNS      : NOTHING
+         */
         private void MonitorFileSize(object bigBen)
         {
 

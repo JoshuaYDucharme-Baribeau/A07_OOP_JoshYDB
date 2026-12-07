@@ -1,20 +1,36 @@
-﻿using System.Diagnostics;
+﻿/*
+ * FILE             : TestHarness.cs
+ * PROJECT          : Assignment 7
+ * PROGRAMMER       : Joshua Ducharme-Baribeau
+ * FIRST VERSION    : December 4 2026
+ * DESCRIPTION      : C# Source file for the test harness
+ *                    
+ *                    
+ *                    
+ */
+
+using System.Diagnostics;
 
 namespace ThreadedFileWrite
 {
 
-    /*TO DO LIST
-    
-    - [DONE] Clean up defunct comments
-    - [DONE] fragment and distribute duties to classes (writing utilities class)
-    - [DONE] touch up the print statements
-    - [DONE] test when running from actual cmd prompt
-    - SET standard comments
-    */
-
+    /*
+     * CLASS        : EstablishHarness
+     * 
+     * DESCRIPTION  : This class is responsible for preparing the test stopwatch, calling the WritingUtilities and results to the display by using the UI class
+     * 
+     */
     public class TestHarness
     {
-
+        /*
+         * METHOD       : EstablishHarness
+         * 
+         * DESCRIPTION  : a method to prepare the test harrness and results
+         * 
+         * PARAMETERS   : string[] args: commandline arguments.
+         * 
+         * RETURNS      : bool
+         */
         public void EstablishHarness(string[]? args)
         {
             string filePath = @args[0];

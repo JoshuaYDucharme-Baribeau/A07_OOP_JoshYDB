@@ -1,7 +1,21 @@
-﻿
+﻿/*
+ * FILE             : Run.cs
+ * PROJECT          : Assignment 7
+ * PROGRAMMER       : Joshua Ducharme-Baribeau
+ * FIRST VERSION    : December 4 2026
+ * DESCRIPTION      : C# Source file responsible for running the app
+ *                    
+ *                    
+ *                    
+ */
 namespace ThreadedFileWrite
 {
-    //run validates/handles inline arguments class and calls the test harness
+    /*
+     * CLASS        : Run
+     * 
+     * DESCRIPTION  : This class is responsible for validating and handling inline arguments class and calls the test harness in response
+     * 
+     */
     internal class Run
     {
         const int MAXTHREADCOUNT = 5;
@@ -18,6 +32,15 @@ namespace ThreadedFileWrite
 
         }
         
+        /*
+         * METHOD       : ValidateCommandArgs
+         * 
+         * DESCRIPTION  : a method to validate commandline arguments before calling the testharness
+         * 
+         * PARAMETERS   : string[] args: commandline arguments.
+         * 
+         * RETURNS      : bool
+         */
         internal bool ValidateCommandArgs(string[] args)
         {
             bool validArguments = true;

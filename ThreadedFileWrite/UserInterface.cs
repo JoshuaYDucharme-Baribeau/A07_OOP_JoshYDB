@@ -1,5 +1,21 @@
-﻿namespace ThreadedFileWrite
+﻿/*
+ * FILE             : UserInterface.cs
+ * PROJECT          : Assignment 7
+ * PROGRAMMER       : Joshua Ducharme-Baribeau
+ * FIRST VERSION    : December 4 2026
+ * DESCRIPTION      : C# Source file for "UserInterface.cs" containing "UserInterface" class.
+ *                    The only place where control and output for the program interface should occur.
+ *
+ *                    
+ */
+namespace ThreadedFileWrite
 {
+    /*
+     * CLASS        : UserInterface
+     * 
+     * DESCRIPTION  : UI class has functions used for displaying messages to the screen
+     * 
+     */
     internal class UserInterface
     {
         /*

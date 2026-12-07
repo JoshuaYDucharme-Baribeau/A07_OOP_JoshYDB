@@ -43,6 +43,9 @@ namespace ThreadedFileWrite
         //create a volatile flag for writers to check when they need to stop
         volatile bool systemsGo = true;
 
+        //use one streamwriter for all the writer threads
+        private StreamWriter sw;
+
         // Delegate needed for callback in code for dispatcher
         const int CHUNKSIZE = 36;
         const string dataPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890~@#$%^&*()_+{}[]\\|/\";:<>,.?'-=`";
@@ -75,10 +78,11 @@ namespace ThreadedFileWrite
             Random dataSeeder = new Random();
             Stopwatch bigBen = new Stopwatch();
 
-            //instantiate the data monitor thread
 
-            ////create a list of writer threads
-            //Thread[] writerThreads = new Thread[numberOfWriterThreads];
+
+            //create a list of writer threads and declare a monitor thread
+            Thread[] writerThreads = new Thread[numberOfWriterThreads];
+            Thread monitorThread;
 
             ////assign names to each thread in case they need to be managed
             //for(int i = 0; i < numberOfWriterThreads; i++)
@@ -90,17 +94,37 @@ namespace ThreadedFileWrite
 
             //______SINGLE THREAD VERSION PLUS MONITOR_____________
 
-            Thread t1;
-            Thread monitorThread;
+            //Thread t1;
+
+            //initialize the streamwriter by creating a write-only filestream
+            FileStream writerFileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+            sw = new StreamWriter(writerFileStream);
+            //set the streamwriter to flush automatically so that leftover characters from other threads aren't pushed out when the thread switches
+            sw.AutoFlush = true;
 
             ParameterizedThreadStart launchWriter = new ParameterizedThreadStart(Inscribe);
             ParameterizedThreadStart launchMonitor = new ParameterizedThreadStart(MonitorFileSize);
 
-            t1 = new Thread(launchWriter);
-            t1.Start(dataSeeder);
-
             monitorThread = new Thread(launchMonitor);
+            //instantiate the writerThreads from the list
+            for (int i = 0; i < numberOfWriterThreads; i++)
+            {
+
+                writerThreads[i] = new Thread(launchWriter);
+            }
+            //t1 = new Thread(launchWriter);
+
+
             monitorThread.Start(bigBen);
+            //start the writers in the list
+            for (int i = 0; i < numberOfWriterThreads; i++)
+            {
+                writerThreads[i].Start(dataSeeder);
+            }
+            //t1.Start(dataSeeder);
+
+
+
 
 
             //_______MAIN THREAD VERSION STRT_________
@@ -142,15 +166,22 @@ namespace ThreadedFileWrite
 
 
 
-            ////make sure all the threads are joined before main moves on from here
-            //foreach (Thread writer in writerThreads)
-            //{
-            //    writer.Join();
-            //}
-
+            //wait for the monitorThread to join
             monitorThread.Join();
-            t1.Join();
-
+            //make sure all the threads are joined before main moves on from here
+            foreach (Thread writer in writerThreads)
+            {
+                writer.Join();
+            }
+            //t1.Join();
+            if (sw != null)
+            {
+                sw.Close();
+            }
+            if(writerFileStream!=null)
+            {
+                writerFileStream.Close();
+            }
 
             //display test results
             if (File.Exists(filePath))
@@ -177,10 +208,9 @@ namespace ThreadedFileWrite
         {
             //convert object to random class
             Random referenceToSeeder = (Random)dataSeeder;
-
-            StreamWriter sw = null;
             char[] data = new char[CHUNKSIZE];
-            sw = new StreamWriter(filePath, true);
+
+
             while (systemsGo)
             {
                 //generate 36 chars
@@ -189,9 +219,9 @@ namespace ThreadedFileWrite
                     data[i] = dataPool[referenceToSeeder.Next(dataPool.Length)];
                 }
 
-                //write them to the file
                 lock (lockObject)
                 {
+                //write them to the file
                     try
                     {
                         sw.Write(data);
@@ -205,15 +235,12 @@ namespace ThreadedFileWrite
 
 
             }
-            if (sw != null)
-            {
-                sw.Close();
-            }
         }
 
         private void MonitorFileSize(object bigBen)
         {
             int debugCount = 0;
+            int debugCount2 = 0;
             //convert object to stopwatch class
             Stopwatch referenceToBigBen = (Stopwatch)bigBen;
             long fileSizeBytes = new FileInfo(filePath).Length;
@@ -232,6 +259,7 @@ namespace ThreadedFileWrite
                 debugCount++;
                 if(referenceToBigBen.ElapsedMilliseconds >= 100)
                 {
+                    debugCount2++;
                     fileSizeBytes = new FileInfo(filePath).Length;
                     referenceToBigBen.Restart();
                     actualSize = fileSizeBytes;
@@ -251,7 +279,7 @@ namespace ThreadedFileWrite
                 fs.Close();
             }
 
-            UserInterface.Display_message($"DEBUG TIMES LOOPED: {debugCount} File Size: {fileSizeBytes}");
+            UserInterface.Display_message($"DEBUG TIMES LOOPED: {debugCount} DEBUG TIMES printed??: {debugCount2} File Size: {fileSizeBytes}");
             referenceToBigBen.Stop();
         }
     }

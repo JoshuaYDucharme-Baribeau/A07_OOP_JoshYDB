@@ -40,6 +40,9 @@ namespace ThreadedFileWrite
         //create a lock object
         static readonly object lockObject = new object();
 
+        //create a volatile flag for writers to check when they need to stop
+        volatile bool systemsGo = true;
+
         // Delegate needed for callback in code for dispatcher
         const int CHUNKSIZE = 36;
         const string dataPool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890~@#$%^&*()_+{}[]\\|/\";:<>,.?'-=`";
@@ -49,7 +52,7 @@ namespace ThreadedFileWrite
         string filePath;
         int targetSize;
         int numberOfWriterThreads;
-        int actualSize;
+        long actualSize;
 
         public void StartTest(string[] args)
         {
@@ -145,8 +148,8 @@ namespace ThreadedFileWrite
             //    writer.Join();
             //}
 
-            t1.Join();
             monitorThread.Join();
+            t1.Join();
 
 
             //display test results
@@ -178,7 +181,7 @@ namespace ThreadedFileWrite
             StreamWriter sw = null;
             char[] data = new char[CHUNKSIZE];
             sw = new StreamWriter(filePath, true);
-            while (actualSize < targetSize)
+            while (systemsGo)
             {
                 //generate 36 chars
                 for (int i = 0; i < CHUNKSIZE; i++)
@@ -200,8 +203,7 @@ namespace ThreadedFileWrite
 
                 }
 
-                //theroetical size, needs to be here to progress the loop regardless of success
-                actualSize += CHUNKSIZE;
+
             }
             if (sw != null)
             {
@@ -211,6 +213,7 @@ namespace ThreadedFileWrite
 
         private void MonitorFileSize(object bigBen)
         {
+            int debugCount = 0;
             //convert object to stopwatch class
             Stopwatch referenceToBigBen = (Stopwatch)bigBen;
             long fileSizeBytes = new FileInfo(filePath).Length;
@@ -226,10 +229,12 @@ namespace ThreadedFileWrite
 
             while (actualSize < targetSize)
             {
+                debugCount++;
                 if(referenceToBigBen.ElapsedMilliseconds >= 100)
                 {
                     fileSizeBytes = new FileInfo(filePath).Length;
                     referenceToBigBen.Restart();
+                    actualSize = fileSizeBytes;
                     UserInterface.Display_message($"File Size: {fileSizeBytes}");
                 }
                 else
@@ -238,12 +243,15 @@ namespace ThreadedFileWrite
                 }
 
             }
+            //close the other threads here by changing the volatile bool
+            systemsGo = false;
+
             if(fs != null)
             {
                 fs.Close();
             }
-            //close the other threads here
 
+            UserInterface.Display_message($"DEBUG TIMES LOOPED: {debugCount} File Size: {fileSizeBytes}");
             referenceToBigBen.Stop();
         }
     }

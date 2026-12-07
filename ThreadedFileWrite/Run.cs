@@ -7,6 +7,7 @@ namespace ThreadedFileWrite
     //run validates/handles inline arguments class and calls the test harness
     internal class Run
     {
+        const int MAXTHREADCOUNT = 5;
         internal void RunApp(string[]? args)
         {
             if(ValidateCommandArgs(args))
@@ -69,7 +70,7 @@ namespace ThreadedFileWrite
                         validArguments = false;
                     }
                     //args[2] check that the number of threads input was an int 1-5 (inc)
-                    if (!(int.TryParse(args[2], out int threadcount)) || (threadcount < 1 || threadcount > 5))
+                    if (!(int.TryParse(args[2], out int threadcount)) || (threadcount < 1 || threadcount > MAXTHREADCOUNT))
                     {
                         //add to the invalid message
                         specifiedInvalidMsg += "The threadcount must be an integer between 1 and 5 (inclusively). ";
@@ -78,10 +79,6 @@ namespace ThreadedFileWrite
 
                     //args[0] check that the path entered is valid:
                     //NOTE: cannot validate that the file creation will be successful without a try catch but can verify:
-                    //  not empty and not only whitespace
-                    //  if specified directory exists
-                    //  and if file already exists
-                    //      confirm overwrite, no results in help msg
 
                     //if file path is whitepace or contains invalid path characters
                     if (pathToCheck.IsWhiteSpace() || pathToCheck.IndexOfAny(Path.GetInvalidPathChars()) != -1)

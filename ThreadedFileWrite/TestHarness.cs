@@ -1,36 +1,18 @@
-﻿using Microsoft.Win32.SafeHandles;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Diagnostics;
-using System.IO;
-
-
-
-
-//reminder for Josh: also comment the Run and Program files
-
-
+﻿using System.Diagnostics;
 
 namespace ThreadedFileWrite
 {
 
     /*TO DO LIST
     
-    - determine required classe/structure
-    - main loop
-        - random data generator
-        - IDEA: get when the file is close to size (margin of 36 chars * num of writing threads) slow down or close certain threads to get accurate measurements
-            - note this must be secondary to following requirements, possibly a second version of the harness
-    - monitoring thread
-        - checks file size 10 times/sec 
-        - updates the progress
-    - monitor triggers stop condition
-    - monitor causes the threads to join
-    - 
+    - clean up defunct comments
+    - fragment and distribute duties to classes (writing utilities class)
+    - touch up the print statement
+    - test when running from actual cmd prompt
+    - SET standard comments
 
     */
-    //accept arguments
+
 
 
 
@@ -84,17 +66,6 @@ namespace ThreadedFileWrite
             Thread[] writerThreads = new Thread[numberOfWriterThreads];
             Thread monitorThread;
 
-            ////assign names to each thread in case they need to be managed
-            //for(int i = 0; i < numberOfWriterThreads; i++)
-            //{
-            //    //need to have a separate int to assign to the names without issue
-            //    int threadIndex = i;
-            //    writerThreads[i].Name = $"WorkerThread{threadIndex}";
-            //}
-
-            //______SINGLE THREAD VERSION PLUS MONITOR_____________
-
-            //Thread t1;
 
             //initialize the streamwriter by creating a write-only filestream
             FileStream writerFileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
@@ -112,7 +83,7 @@ namespace ThreadedFileWrite
 
                 writerThreads[i] = new Thread(launchWriter);
             }
-            //t1 = new Thread(launchWriter);
+
 
 
             monitorThread.Start(bigBen);
@@ -121,49 +92,6 @@ namespace ThreadedFileWrite
             {
                 writerThreads[i].Start(dataSeeder);
             }
-            //t1.Start(dataSeeder);
-
-
-
-
-
-            //_______MAIN THREAD VERSION STRT_________
-
-            //StreamWriter sw = null;
-            //char[] data = new char[CHUNKSIZE];
-            //sw = new StreamWriter(filePath, true);
-            //while(actualSize < targetSize)
-            //{
-            //    //generate 36 chars
-            //    for(int i = 0; i < CHUNKSIZE; i++)
-            //    {
-            //        data[i] = dataPool[dataSeeder.Next(dataPool.Length)];
-            //    }
-
-            //    //write them to the file
-            //    lock(lockObject)
-            //    {
-            //        try
-            //        {
-            //            sw.Write(data);
-            //        }
-            //        catch (Exception ex)
-            //        {
-            //            UserInterface.Display_message($"Error writing to the file: {ex.Message}");
-            //        }
-
-            //    }
-
-            //    //theroetical size, needs to be here to progress the loop regardless of success
-            //    actualSize += CHUNKSIZE;
-            //}
-            //if (sw != null)
-            //{
-            //    sw.Close();
-            //}
-            //_______MAIN THREAD VERSION ENDS_________
-
-
 
 
             //wait for the monitorThread to join
@@ -198,12 +126,6 @@ namespace ThreadedFileWrite
         }
 
 
-        //private void LaunchWriters()
-        //{
-        //    ParameterizedThreadStart launchWriter = new ParameterizedThreadStart(Inscribe);
-        //}
-
-
         private void Inscribe(object dataSeeder)
         {
             //convert object to random class
@@ -232,15 +154,12 @@ namespace ThreadedFileWrite
                     }
 
                 }
-
-
             }
         }
 
         private void MonitorFileSize(object bigBen)
         {
-            int debugCount = 0;
-            int debugCount2 = 0;
+
             //convert object to stopwatch class
             Stopwatch referenceToBigBen = (Stopwatch)bigBen;
             long fileSizeBytes = new FileInfo(filePath).Length;
@@ -256,10 +175,8 @@ namespace ThreadedFileWrite
 
             while (actualSize < targetSize)
             {
-                debugCount++;
                 if(referenceToBigBen.ElapsedMilliseconds >= 100)
                 {
-                    debugCount2++;
                     fileSizeBytes = new FileInfo(filePath).Length;
                     referenceToBigBen.Restart();
                     actualSize = fileSizeBytes;
@@ -271,6 +188,7 @@ namespace ThreadedFileWrite
                 }
 
             }
+
             //close the other threads here by changing the volatile bool
             systemsGo = false;
 
@@ -279,7 +197,6 @@ namespace ThreadedFileWrite
                 fs.Close();
             }
 
-            UserInterface.Display_message($"DEBUG TIMES LOOPED: {debugCount} DEBUG TIMES printed??: {debugCount2} File Size: {fileSizeBytes}");
             referenceToBigBen.Stop();
         }
     }

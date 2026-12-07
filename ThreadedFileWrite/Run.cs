@@ -12,8 +12,8 @@ namespace ThreadedFileWrite
         {
             if(ValidateCommandArgs(args))
             {
-                TestHarness mainTest = new TestHarness();
-                mainTest.StartTest(args);
+                TestHarness mainHarness = new TestHarness();
+                mainHarness.EstablishHarness(args);
             }
 
             //returns to main and exits
